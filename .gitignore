@@ -1,0 +1,18 @@
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.env
+
+# SQLite database
+backend/blog.db
+
+# Node.js
+node_modules/
+frontend/node_modules/
+frontend/dist/
+
+# Environment and editor files
+.DS_Store
+.vscode/
