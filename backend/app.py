@@ -1,4 +1,5 @@
 
+import os
 import sqlite3
 from pathlib import Path
 
@@ -13,19 +14,34 @@ from flask_jwt_extended import (
 from werkzeug.security import generate_password_hash, check_password_hash
 
 
+# --------------------------------------------------
+# APP CONFIGURATION
+# --------------------------------------------------
+
 app = Flask(__name__)
 
-# Configuration
-app.config["JWT_SECRET_KEY"] = "change-this-secret-key-before-deployment"
+app.config["JWT_SECRET_KEY"] = os.environ.get(
+    "JWT_SECRET_KEY",
+    "local-development-secret-change-before-deployment"
+)
+
 app.config["JWT_ACCESS_TOKEN_EXPIRES"] = False
+
+
+# CORS CONFIGURATION
+allowed_origins = os.environ.get(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173"
+).split(",")
 
 CORS(
     app,
     resources={
         r"/api/*": {
             "origins": [
-                "http://localhost:5173",
-                "http://127.0.0.1:5173"
+                origin.strip()
+                for origin in allowed_origins
+                if origin.strip()
             ]
         }
     }
@@ -34,9 +50,21 @@ CORS(
 jwt = JWTManager(app)
 
 
-# Database configuration
+# --------------------------------------------------
+# DATABASE CONFIGURATION
+# --------------------------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent
-DATABASE = BASE_DIR / "blog.db"
+
+DATABASE = Path(
+    os.environ.get(
+        "DATABASE_PATH",
+        str(BASE_DIR / "blog.db")
+    )
+)
+
+DATABASE.parent.mkdir(parents=True, exist_ok=True)
+
 
 CATEGORIES = [
     "Technology",
@@ -56,8 +84,12 @@ def get_db():
     return conn
 
 
-# Initialize database and migrate existing database
+# --------------------------------------------------
+# DATABASE INITIALIZATION
+# --------------------------------------------------
+
 def init_db():
+
     conn = get_db()
 
     conn.executescript("""
@@ -92,7 +124,7 @@ def init_db():
         );
     """)
 
-    # Add category column to existing databases
+    # Migrate existing database
     columns = [
         row["name"]
         for row in conn.execute(
@@ -110,18 +142,26 @@ def init_db():
     conn.close()
 
 
+# --------------------------------------------------
 # HEALTH CHECK
+# --------------------------------------------------
+
 @app.route("/api/health", methods=["GET"])
 def health():
+
     return jsonify({
         "status": "success",
         "message": "Blog Platform Backend is running!"
     }), 200
 
 
+# --------------------------------------------------
 # USER REGISTRATION
+# --------------------------------------------------
+
 @app.route("/api/register", methods=["POST"])
 def register():
+
     data = request.get_json(silent=True) or {}
 
     username = (data.get("username") or "").strip()
@@ -141,6 +181,7 @@ def register():
     conn = get_db()
 
     try:
+
         hashed_password = generate_password_hash(password)
 
         cursor = conn.execute(
@@ -159,6 +200,7 @@ def register():
         }), 201
 
     except sqlite3.IntegrityError:
+
         return jsonify({
             "message": "Email already registered"
         }), 409
@@ -167,9 +209,13 @@ def register():
         conn.close()
 
 
+# --------------------------------------------------
 # USER LOGIN
+# --------------------------------------------------
+
 @app.route("/api/login", methods=["POST"])
 def login():
+
     data = request.get_json(silent=True) or {}
 
     email = (data.get("email") or "").strip().lower()
@@ -211,9 +257,13 @@ def login():
     }), 200
 
 
+# --------------------------------------------------
 # GET ALL BLOG POSTS
+# --------------------------------------------------
+
 @app.route("/api/posts", methods=["GET"])
 def get_posts():
+
     conn = get_db()
 
     posts = conn.execute("""
@@ -243,10 +293,14 @@ def get_posts():
     ]), 200
 
 
+# --------------------------------------------------
 # CREATE BLOG POST
+# --------------------------------------------------
+
 @app.route("/api/posts", methods=["POST"])
 @jwt_required()
 def create_post():
+
     data = request.get_json(silent=True) or {}
 
     title = (data.get("title") or "").strip()
@@ -276,7 +330,9 @@ def create_post():
     )
 
     conn.commit()
+
     post_id = cursor.lastrowid
+
     conn.close()
 
     return jsonify({
@@ -286,10 +342,14 @@ def create_post():
     }), 201
 
 
+# --------------------------------------------------
 # EDIT BLOG POST
+# --------------------------------------------------
+
 @app.route("/api/posts/<int:post_id>", methods=["PUT"])
 @jwt_required()
 def update_post(post_id):
+
     data = request.get_json(silent=True) or {}
 
     title = (data.get("title") or "").strip()
@@ -311,12 +371,14 @@ def update_post(post_id):
 
     if not post:
         conn.close()
+
         return jsonify({
             "message": "Post not found"
         }), 404
 
     if post["user_id"] != user_id:
         conn.close()
+
         return jsonify({
             "message": "You cannot edit this post"
         }), 403
@@ -327,6 +389,7 @@ def update_post(post_id):
 
     if category not in CATEGORIES:
         conn.close()
+
         return jsonify({
             "message": "Invalid category"
         }), 400
@@ -348,10 +411,14 @@ def update_post(post_id):
     }), 200
 
 
+# --------------------------------------------------
 # DELETE BLOG POST
+# --------------------------------------------------
+
 @app.route("/api/posts/<int:post_id>", methods=["DELETE"])
 @jwt_required()
 def delete_post(post_id):
+
     user_id = int(get_jwt_identity())
 
     conn = get_db()
@@ -363,12 +430,14 @@ def delete_post(post_id):
 
     if not post:
         conn.close()
+
         return jsonify({
             "message": "Post not found"
         }), 404
 
     if post["user_id"] != user_id:
         conn.close()
+
         return jsonify({
             "message": "You cannot delete this post"
         }), 403
@@ -386,9 +455,13 @@ def delete_post(post_id):
     }), 200
 
 
+# --------------------------------------------------
 # GET COMMENTS FOR A POST
+# --------------------------------------------------
+
 @app.route("/api/posts/<int:post_id>/comments", methods=["GET"])
 def get_comments(post_id):
+
     conn = get_db()
 
     post = conn.execute(
@@ -398,6 +471,7 @@ def get_comments(post_id):
 
     if not post:
         conn.close()
+
         return jsonify({
             "message": "Post not found"
         }), 404
@@ -422,10 +496,14 @@ def get_comments(post_id):
     ]), 200
 
 
+# --------------------------------------------------
 # ADD COMMENT
+# --------------------------------------------------
+
 @app.route("/api/posts/<int:post_id>/comments", methods=["POST"])
 @jwt_required()
 def add_comment(post_id):
+
     data = request.get_json(silent=True) or {}
 
     content = (data.get("content") or "").strip()
@@ -445,6 +523,7 @@ def add_comment(post_id):
 
     if not post:
         conn.close()
+
         return jsonify({
             "message": "Post not found"
         }), 404
@@ -458,7 +537,9 @@ def add_comment(post_id):
     )
 
     conn.commit()
+
     comment_id = cursor.lastrowid
+
     conn.close()
 
     return jsonify({
@@ -467,14 +548,23 @@ def add_comment(post_id):
     }), 201
 
 
-# START SERVER
+# --------------------------------------------------
+# INITIALIZE DATABASE
+# --------------------------------------------------
+
+init_db()
+
+
+# --------------------------------------------------
+# START LOCAL DEVELOPMENT SERVER
+# --------------------------------------------------
+
 if __name__ == "__main__":
-    init_db()
 
     print("Blog Platform Backend is running!")
 
     app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000)),
+        debug=False
     )
