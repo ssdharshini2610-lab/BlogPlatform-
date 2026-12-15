@@ -1,54 +1,66 @@
+# The Daily Page – Blog Platform with Comments
 
-# 📝 The Daily Page – Blog Platform with Comments
+A modern and responsive blog platform where users can create, explore, edit and delete blog posts, as well as interact through comments.
 
-A full-stack blog platform where users can create, read, edit, and delete blog posts and interact through comments.
+## 🌐 Live Demo
 
-## 🚀 Features
+- **Frontend:** https://blog-platform-topaz-ten.vercel.app
+- **Backend API:** https://blogplatform-backend-oo8e.onrender.com/api/health
+- **GitHub Repository:** https://github.com/ssdharshini2610-lab/BlogPlatform-
 
-- User Registration and Login
-- Secure User Authentication
-- Create, Read, Update, and Delete Blog Posts
-- Blog Categories and Filtering
-- Add and View Comments
-- Post Ownership Protection
-- Responsive User Interface
+## ✨ Features
+
+- User registration and login
+- Secure authentication using JWT
+- Create and publish blog posts
+- Edit and delete personal posts
+- Add comments to blog posts
+- Browse stories by category
+- Responsive user interface
+- Persistent database storage
 
 ## 🛠️ Technologies Used
 
 **Frontend**
 - React.js
-- JavaScript
-- HTML
-- CSS
 - Vite
+- JavaScript
+- CSS
 
 **Backend**
 - Python
 - Flask
+- REST API
 - Flask-JWT-Extended
-- Flask-CORS
 
 **Database**
-- SQLite
+- Neon PostgreSQL
 
-## 📁 Project Structure
+**Deployment**
+- Vercel – Frontend
+- Render – Backend
+- GitHub – Version Control
+
+## 📂 Project Structure
 
 ```text
 BlogPlatform/
-├── backend/
-│   ├── app.py
-│   └── requirements.txt
+│
 ├── frontend/
 │   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   ├── main.jsx
-│   ├── index.html
-│   └── package.json
-└── .gitignore
+│   ├── package.json
+│   └── ...
+│
+├── backend/
+│   ├── app.py
+│   ├── requirements.txt
+│   ├── migrate_data.py
+│   └── ...
+│
+└── README.md
 ```
 
-## ⚙️ Installation and Setup
+## ⚙️ How to Run Locally
 
 ### 1. Clone the repository
 
@@ -57,7 +69,7 @@ git clone https://github.com/ssdharshini2610-lab/BlogPlatform-.git
 cd BlogPlatform-
 ```
 
-### 2. Backend Setup
+### 2. Start the backend
 
 ```bash
 cd backend
@@ -67,14 +79,16 @@ python -m venv venv
 Activate the virtual environment on Windows:
 
 ```powershell
-.\venv\Scripts\Activate.ps1
+.\venv\Scripts\Activate
 ```
 
 Install dependencies:
 
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
+
+Configure your environment variables in a `.env` file, including your database URL and JWT secret.
 
 Start the backend:
 
@@ -82,9 +96,7 @@ Start the backend:
 python app.py
 ```
 
-Backend runs at `http://127.0.0.1:5000`.
-
-### 3. Frontend Setup
+### 3. Start the frontend
 
 Open another terminal:
 
@@ -94,14 +106,24 @@ npm install
 npm run dev
 ```
 
-Open the Vite URL shown in your terminal, usually `http://localhost:5173`.
+Open the local URL displayed in the terminal.
+
+## 🎯 Project Objective
+
+The objective of this project is to develop a full-stack blogging platform that allows users to share ideas, publish articles and communicate through comments.
 
 ## 👩‍💻 Developer
 
 **Dharshini S S**
 
-GitHub: [ssdharshini2610-lab](https://github.com/ssdharshini2610-lab)
+B.Tech – Artificial Intelligence and Data Science
+
+V.S.B. Engineering College, Karur
+
+GitHub: https://github.com/ssdharshini2610-lab
+
+LinkedIn: https://linkedin.com/in/dharshini-s-s-46634238b/
 
 ---
 
-⭐ Thank you for visiting The Daily Page!
+*Developed as part of an internship project – Blog Platform with Comments.*
